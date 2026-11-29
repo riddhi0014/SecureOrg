@@ -234,8 +234,7 @@ public class ClientHandler implements Runnable {
   }
 }
 
-
-//1.The Entry Point (run method)
+// 1.The Entry Point (run method)
 /*
  * Who initiates it: The ExecutorService thread pool inside your ChatServer.
  * When pool.execute() is called, Java automatically triggers this run() method
@@ -246,4 +245,3 @@ public class ClientHandler implements Runnable {
  * true parameter in PrintWriter means "auto-flush"—it forces the text over the
  * network instantly without waiting for a buffer to fill up.
  */
-

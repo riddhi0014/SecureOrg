@@ -8,10 +8,7 @@ import java.sql.SQLException;
 
 public class UserDAO {
 
-  /**
-   * Registers a new user by hashing their password and storing it in SQLite.
-   * Returns true if successful, false if the username already exists.
-   */
+  // Register user
   public static boolean registerUser(String username, String password) {
     if (username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
       return false;
@@ -40,10 +37,7 @@ public class UserDAO {
     }
   }
 
-  /**
-   * Authenticates a user by comparing the provided password with the stored hash.
-   * Returns true if the password matches, false otherwise.
-   */
+  // Authenticate user
   public static boolean authenticateUser(String username, String password) {
     if (username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
       return false;
@@ -84,10 +78,7 @@ public class UserDAO {
   }
 }
 
-// This class acts as your Data Access Object (DAO). It isolates all
-// user-related database logic into one place.
-
-// 1. Setting up the Query: It starts by defining the SQL instruction: INSERT
-// INTO Users (username, password_hash) VALUES (?, ?). The ? symbols are
-// placeholders. We never paste user input directly into a SQL string to prevent
+// We never paste user input directly into a SQL string to prevent
 // a hacking technique called SQL Injection.
+// ? placeholders in PreparedStatement = safe. String concatenation with + =
+// hackable.

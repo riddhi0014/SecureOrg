@@ -45,7 +45,8 @@ public class ChatServer {
 
       while (!serverSocket.isClosed()) {
         SSLSocket clientSocket = (SSLSocket) serverSocket.accept();
-        System.out.println("New secure TLS connection established with client: " + clientSocket.getRemoteSocketAddress());
+        System.out
+            .println("New secure TLS connection established with client: " + clientSocket.getRemoteSocketAddress());
 
         ClientHandler clientThread = new ClientHandler(clientSocket);
         pool.execute(clientThread);
@@ -64,7 +65,8 @@ public class ChatServer {
         if (serverSocket != null && !serverSocket.isClosed()) {
           serverSocket.close();
         }
-      } catch (IOException ignored) {}
+      } catch (IOException ignored) {
+      }
     }
   }
 
@@ -91,11 +93,6 @@ public class ChatServer {
     return (SSLServerSocket) sslServerSocketFactory.createServerSocket(port);
   }
 }
-
-// Instead of constantly creating and destroying threads (which eats up computer
-// memory), the thread pool recycles them. If 50 employees connect, all 50 slots
-// are filled. If a 51st tries to connect, they must wait in a queue until
-// someone logs off.
 
 // serverSocket.accept() is a blocking method. When Java reads this line, the
 // entire main thread freezes and goes to sleep. It will sit there for days or
