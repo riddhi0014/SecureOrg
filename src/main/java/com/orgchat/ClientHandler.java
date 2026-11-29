@@ -13,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ClientHandler implements Runnable {
   // ENTERPRISE ROUTING: Maps RoomID -> (Username -> Socket Output Stream)
   private static final ConcurrentHashMap<Integer, ConcurrentHashMap<String, PrintWriter>> roomSessions = new ConcurrentHashMap<>();
-  // Tracks all actively logged-in users across the entire server to prevent duplicate logins
+  // Tracks all actively logged-in users across the entire server to prevent
+  // duplicate logins
   private static final ConcurrentHashMap<String, ClientHandler> activeUsers = new ConcurrentHashMap<>();
 
   private Socket socket;
@@ -28,7 +29,7 @@ public class ClientHandler implements Runnable {
 
   @Override
   public void run() {
-    try {
+    try { // Setting up communication streams
       in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
       out = new PrintWriter(socket.getOutputStream(), true);
 
@@ -221,29 +222,20 @@ public class ClientHandler implements Runnable {
       activeUsers.remove(loggedInUser, this);
     }
     try {
-      if (in != null) in.close();
-      if (out != null) out.close();
-      if (socket != null && !socket.isClosed()) socket.close();
+      if (in != null)
+        in.close();
+      if (out != null)
+        out.close();
+      if (socket != null && !socket.isClosed())
+        socket.close();
     } catch (IOException e) {
       e.printStackTrace();
     }
   }
 }
-// 1. private static final ConcurrentHashMap<String, PrintWriter> activeUsers =
-// new ConcurrentHashMap<>();
-// What it does: Because it has the keyword static, this map does not belong to
-// just one ClientHandler; it is a single, shared directory used by all active
-// worker threads. It maps a user's name (e.g., "Riddhi") to their PrintWriter
-// (their direct network output pipe).
-/*
- * Why it matters: When John wants to send a message to the group, John's thread
- * will look at this exact map to find the network pipes for every other online
- * user. ConcurrentHashMap ensures that if two people join or leave at the exact
- * same millisecond, the application won't crash from modifying the map
- * simultaneously.
- */
 
-// 2. The Entry Point (run method)
+
+//1.The Entry Point (run method)
 /*
  * Who initiates it: The ExecutorService thread pool inside your ChatServer.
  * When pool.execute() is called, Java automatically triggers this run() method
@@ -255,27 +247,3 @@ public class ClientHandler implements Runnable {
  * network instantly without waiting for a buffer to fill up.
  */
 
-// 3. The Infinite Listening Loop (The Core Engine)
-
-/*
- * Who initiates it: The user sitting at their computer.
- * 
- * The Flow:
- * 
- * in.readLine() is a blocking method. Just like .accept() in the server, this
- * thread will freeze on this line and go to sleep.
- * 
- * The exact millisecond the user clicks "Send" on their Java Swing GUI, the
- * text travels over the Wi-Fi.
- * 
- * readLine() wakes up, reads the text, and stores it in incomingMessage.
- * 
- * It instantly jumps to logMessageToDB() (which asks DatabaseManager for a
- * connection and saves the text to SQLite).
- * 
- * Then it calls broadcastMessage(), which loops through the activeUsers map and
- * shoves the text down the PrintWriter of every other person online.
- * 
- * It hits the bottom of the loop and immediately goes back to sleep on
- * readLine().
- */
